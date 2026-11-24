@@ -11,7 +11,9 @@ var DEFAULT_HEADER_HEIGHT = '110';
 var WESTPANELWIDTH = '263';
 
 var EXPANDPANELWIDTH = '263'; 
-var COLLAPSEPANELWIDTH = '35'; 
+var COLLAPSEPANELWIDTH = '35';
+
+var CLOSURE_DATE = "";
 
 /** ******************************* */
 /** ********GENEL SABITLER********* */
