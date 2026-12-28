@@ -305,5 +305,17 @@
 16) UserEnvelopeAliases güncellendi.
 17) InvoiceTypeCodeCheck güncellendi.
 
+20261221
+----------
+1) AccountingCostCodeList güncellendi.
+2) PartyIdentificationIDType güncellendi.
+3) ElementNameCheck güncellendi.
+4) TMCCheck eklendi.
+5) TMCAccountingCostCheck eklendi.
+6) YatirimTesviskTaxExemptionCheck eklendi.
+7) UserAccountCheck güncellendi.
+
+
+
 
 

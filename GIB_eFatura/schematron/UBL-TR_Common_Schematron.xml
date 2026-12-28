@@ -83,8 +83,10 @@
 		</sch:rule>
 		
 		<sch:rule abstract="true" id="ElementNameCheck">
-			<sch:assert test="not(ElementType='INVOICE') or count(ElementList/inv:Invoice)=ElementCount">ElementList elemanı içerisinde bulunan inv:Invoice elemanı sayısı ElementCount elemanı değerine eşit olmalıdır.</sch:assert>
-			<sch:assert test="not(ElementType='APPLICATIONRESPONSE') or count(ElementList/apr:ApplicationResponse)=ElementCount">ElementList elemanı içerisinde bulunan apr:ApplicationResponse elemanı sayısı ElementCount elemanı değerine eşit olmalıdır.</sch:assert>
+			<sch:assert test="not(ElementType = 'INVOICE') or count(ElementList/*[local-name() = 'Invoice']) = ElementCount">INVOICE olduğunda ElementList içerisinde yalnızca Invoice elemanları bulunmalı ve eleman sayısı ElementCount değerine eşit olmalıdır.</sch:assert>
+			<sch:assert test="not(ElementType = 'DESPATCHADVICE') or count(ElementList/*[local-name() = 'DespatchAdvice']) = ElementCount">DESPATCHADVICE olduğunda ElementList içerisinde yalnızca DespatchAdvice elemanları bulunmalı ve eleman sayısı ElementCount değerine eşit olmalıdır.</sch:assert>
+			<sch:assert test="not(ElementType = 'APPLICATIONRESPONSE') or count(ElementList/*[local-name() = 'ApplicationResponse']) = ElementCount">APPLICATIONRESPONSE olduğunda ElementList içerisinde yalnızca ApplicationResponse elemanları bulunmalı ve eleman sayısı ElementCount değerine eşit olmalıdır.</sch:assert>
+			<sch:assert test="not(ElementType = 'RECEIPTADVICE') or count(ElementList/*[local-name() = 'ReceiptAdvice']) = ElementCount">RECEIPTADVICE olduğunda ElementList içerisinde yalnızca ReceiptAdvice elemanları bulunmalı ve eleman sayısı ElementCount değerine eşit olmalıdır.</sch:assert>
 			<sch:assert test="not(ElementType='PROCESSUSERACCOUNT') or count(ElementList/hr:ProcessUserAccount)=ElementCount">ElementList elemanı içerisinde bulunan hr:ProcessUserAccount elemanı sayısı ElementCount elemanı değerine eşit olmalıdır.</sch:assert>
 			<sch:assert test="not(ElementType='CANCELUSERACCOUNT') or count(ElementList/hr:CancelUserAccount)=ElementCount">ElementList elemanı içerisinde bulunan hr:CancelUserAccount elemanı sayısı ElementCount elemanı değerine eşit olmalıdır.</sch:assert>
 		</sch:rule>		
@@ -386,6 +388,14 @@
 			<sch:assert test="not(cbc:InvoiceTypeCode = 'SARJ') or (count(cac:AdditionalDocumentReference[cbc:ID[@schemeID = 'ESURaporID'] and normalize-space(cbc:ID[@schemeID = 'ESURaporID']) != '' and matches(normalize-space(cbc:ID[@schemeID = 'ESURaporID']), '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$') and normalize-space(cbc:IssueDate) != '' and matches(normalize-space(cbc:IssueDate), '^20\d{2}-\d{2}-\d{2}$') and normalize-space(cbc:IssueDate) castable as xs:date]) &gt; 0)">Geçersiz cac:AdditionalDocumentReference değeri: SARJ faturalarında en az bir cac:AdditionalDocumentReference elementi bulunmalı; bu element altında schemeID değeri ESURaporID olan geçerli GUID formatında bir cbc:ID ve geçerli yyyy-MM-dd formatında cbc:IssueDate bulunmalıdır.</sch:assert>
 		</sch:rule>
 		
+		<sch:rule abstract="true" id="TMCCheck">
+			<sch:assert test="not(cbc:AccountingCost = 'TMC') or (cbc:ProfileID = 'TEMELFATURA' or cbc:ProfileID = 'EARSIVFATURA')">Geçersiz cbc:ProfileID elemanı değeri : '<sch:value-of select="cbc:ProfileID"/>'. TMC için düzenlenen faturalarda cbc:ProfileID değeri TEMELFATURA veya EARSIVFATURA olmalıdır.</sch:assert>
+			<sch:assert test="not(cbc:AccountingCost = 'TMC') or (count(cac:AdditionalDocumentReference[cbc:ID[@schemeID = 'YOLCULUKSURESI'] and normalize-space(cbc:ID[@schemeID = 'YOLCULUKSURESI']) != '' and matches(normalize-space(cbc:ID[@schemeID = 'YOLCULUKSURESI']), '^\d{2}:\d{2}:\d{2}$') and normalize-space(cbc:IssueDate) != '' and matches(normalize-space(cbc:IssueDate), '^20\d{2}-\d{2}-\d{2}$') and normalize-space(cbc:IssueDate) castable as xs:date]) = 1)">Geçersiz cac:AdditionalDocumentReference değeri: TMC için düzenlenen faturalarda yolculuk süresini belirten schemeID değeri YOLCULUKSURESI olan cbc:ID ve geçerli yyyy-MM-dd formatında cbc:IssueDate içeren bir tane cac:AdditionalDocumentReference elemanı bulunmalıdır.</sch:assert>
+			<sch:assert test="not(cbc:AccountingCost = 'TMC') or (count(cac:AdditionalDocumentReference[cbc:ID[@schemeID = 'YOLCULUKMESAFESI'] and normalize-space(cbc:ID[@schemeID = 'YOLCULUKMESAFESI']) != '' and normalize-space(cbc:IssueDate) != '' and matches(normalize-space(cbc:IssueDate), '^20\d{2}-\d{2}-\d{2}$') and normalize-space(cbc:IssueDate) castable as xs:date]) = 1)">Geçersiz cac:AdditionalDocumentReference değeri: TMC için düzenlenen faturalarda yolculuk mesafesini belirten schemeID değeri YOLCULUKMESAFESI olan cbc:ID ve geçerli yyyy-MM-dd formatında cbc:IssueDate içeren bir tane cac:AdditionalDocumentReference elemanı bulunmalıdır.</sch:assert>
+			<sch:assert test="not(cbc:AccountingCost = 'TMC') or (xs:date(cac:AdditionalDocumentReference[cbc:ID[@schemeID = 'YOLCULUKMESAFESI']]/cbc:IssueDate) le xs:date(cbc:IssueDate) and xs:date(cac:AdditionalDocumentReference[cbc:ID[@schemeID = 'YOLCULUKSURESI']]/cbc:IssueDate) le xs:date(cbc:IssueDate))">TMC için düzenlenen faturalarda YOLCULUKMESAFESI ve YOLCULUKSURESI elemanlarında cbc:IssueDate değeri fatura tarihinden ileri bir tarih olamaz.</sch:assert>
+			<sch:assert test="not(cbc:AccountingCost[string-length(.) &gt; 0]) or contains($AccountingCostCodeList, concat(',',cbc:AccountingCost[string-length(.) &gt; 0],','))">Geçersiz cbc:AccountingCost elemanı değeri : '<sch:value-of select="cbc:AccountingCost"/>'. Geçerli cbc:AccountingCost değerleri için AccountingCostCodeList listesine bakınız.</sch:assert>
+		</sch:rule>
+		
 		<sch:rule abstract="true" id="TaxFreeNationalityIDCheck">
 			<sch:assert test="not(cac:Party/cac:PartyIdentification/cbc:ID = 'TAXFREE') or not(cac:Party/cac:PartyIdentification/cbc:ID/@schemeID='PARTYTYPE') or contains($CountryCodeList, concat(',',cac:Party/cac:Person/cbc:NationalityID,','))">Invoice/BuyerCustomerParty/Party/PartyIdentification/cbc:ID elemanının değeri TAXFREE ve schemeID özelliği PARTYTYPE iken cac:Party/cac:Person/cbc:NationalityID elamanı dolu ve geçerli bir değer olmalıdır. Geçerli değerler için kod listesine bakınız.</sch:assert>		
 		</sch:rule>		
@@ -442,6 +452,11 @@
 		
 		<sch:rule abstract="true" id="IdisSevkiyatNoCheck">
 			<sch:assert test="not(//inv:Invoice/cbc:ProfileID = 'IDIS') or count(cac:PartyIdentification/cbc:ID[@schemeID='SEVKIYATNO' and (starts-with(., 'SE-') or starts-with(., 'ES-')) and string-length(.) = 10 and translate(substring(., 4), '0123456789', '') = '']) > 0">Sevkiyat Numarası değeri SE-0000000 veya ES-0000000 formatında girilmelidir.</sch:assert>
+		</sch:rule>
+		
+		<sch:rule abstract="true" id="TMCAccountingCostCheck">
+			<sch:assert test="not(//inv:Invoice/cbc:AccountingCost = 'TMC') or (count(cac:PartyIdentification/cbc:ID[@schemeID = 'PLAKA']) = 1 and cac:PartyIdentification[cbc:ID[@schemeID = 'PLAKA' and normalize-space(.) != '' and string-length(normalize-space(.)) &lt;= 50 and matches(normalize-space(.), '^(0[1-9]|[1-7][0-9]|8[01])[A-Z]+[0-9]+$')]])">TMC için düzenlenen faturalarda inv:Invoice/cac:AccountingCustomerParty/cac:Party altında schemeID değeri PLAKA olan geçerli bir plaka değeri içeren 1 adet cac:PartyIdentification/cbc:ID bulunmalıdır.</sch:assert>
+			<sch:assert test="not(//inv:Invoice/cbc:AccountingCost = 'TMC') or (count(cac:PartyIdentification/cbc:ID[@schemeID = 'TMCSERINO']) = 1 and cac:PartyIdentification[cbc:ID[@schemeID = 'TMCSERINO' and normalize-space(.) != '' and string-length(normalize-space(.)) &lt;= 12]])">TMC için düzenlenen faturalarda inv:Invoice/cac:AccountingCustomerParty/cac:Party altında schemeID değeri TMCSERINO olan geçerli bir seri no değeri içeren 1 adet cac:PartyIdentification/cbc:ID bulunmalıdır.</sch:assert>
 		</sch:rule>
 		
 		<sch:rule abstract="true" id="PackageCheck">
@@ -512,6 +527,10 @@
 		<sch:rule abstract="true" id="DemirbasKDVTaxExemptionCheck">
 			<sch:assert test="not((not(../cbc:ProfileID = 'TEMELFATURA' or ../cbc:ProfileID = 'TICARIFATURA' or ../cbc:ProfileID = 'EARSIVFATURA') or ((../cbc:InvoiceTypeCode = 'ISTISNA' or ../cbc:InvoiceTypeCode = 'IHRACKAYITLI') or (../cbc:ProfileID = 'EARSIVFATURA' and starts-with(../cbc:InvoiceTypeCode, 'YTB')))) and cac:TaxSubtotal/cac:TaxCategory/cbc:TaxExemptionReasonCode = 555)"><sch:value-of select="../cbc:ProfileID"/> senaryolu <sch:value-of select="../cbc:InvoiceTypeCode"/> fatura tipinde '555' vergi muafiyet kodu kullanılamaz.</sch:assert>
 			<sch:assert test="not(cac:TaxSubtotal/cac:TaxCategory/cbc:TaxExemptionReasonCode = '555') or (not(../cac:InvoiceLine/cac:TaxTotal/cac:TaxSubtotal[cac:TaxCategory/cac:TaxScheme/cbc:TaxTypeCode = '0015' and (number(cbc:Percent) = 0 or number(cbc:TaxAmount) = 0)]) and not(cac:TaxSubtotal[cac:TaxCategory/cac:TaxScheme/cbc:TaxTypeCode = '0015' and (number(cbc:Percent) = 0 or number(cbc:TaxAmount) = 0)]))">Vergi istisna muafiyet kodu 555 olduğu durumda KDV 0 geçilemez.</sch:assert>
+		</sch:rule>
+		
+		<sch:rule abstract="true" id="YatirimTesviskTaxExemptionCheck">
+			<sch:assert test="not((../cbc:ProfileID = 'YATIRIMTESVIK' and ../cbc:InvoiceTypeCode = 'ISTISNA') or (../cbc:ProfileID = 'EARSIVFATURA' and ../cbc:InvoiceTypeCode = 'YTBISTISNA')) or count(cac:TaxSubtotal[cac:TaxCategory/cac:TaxScheme/cbc:TaxTypeCode = '0015']) = count(cac:TaxSubtotal[cac:TaxCategory/cac:TaxScheme/cbc:TaxTypeCode = '0015' and (cac:TaxCategory/cbc:TaxExemptionReasonCode = '308' or cac:TaxCategory/cbc:TaxExemptionReasonCode = '339')])">Yatırım Teşvik İstisna faturasında KDV içeren cac:TaxSubtotal elemanlarında 308 veya 339 kodlu cbc:TaxExemptionReasonCode içermesi gerekmektedir.</sch:assert>
 		</sch:rule>
 		
 		<!--Gümrük ile ilgili kurallar.-->
@@ -673,6 +692,8 @@
 			<sch:assert test="not(count(hr:AuthorizedWorkScope) = 1) or string-length(normalize-space(hr:AuthorizedWorkScope/hr:WorkScopeCode)) > 0 ">hr:WorkScopeCode(etiket) zorunlu bir elemandır ve boş bırakılmamalıdır.</sch:assert>
 			<sch:assert test="not(count(hr:AuthorizedWorkScope) = 1) or string-length(normalize-space(hr:AuthorizedWorkScope/hr:WorkScopeCode)) &lt;= 250 ">hr:WorkScopeCode(etiket) zorunlu bir elemandır ve 250 karakterden fazla olmamalıdır.</sch:assert>
 			<sch:assert test="not(count(hr:AuthorizedWorkScope) = 1) or not(contains($ReservedAliases, concat(',',normalize-space(hr:AuthorizedWorkScope/hr:WorkScopeCode),','))) ">hr:WorkScopeCode(etiket) elemanında yasaklı bir etiket kullanmaktasınız.</sch:assert>
+			<sch:assert test="not(normalize-space(hr:AuthorizedWorkScope/hr:WorkScopeCode) = 'urn:mail:default.gb@tmc.com') or $envelopeType != 'USERENVELOPE'"><sch:value-of select="$envelopeType"/> zarf tipinde <sch:value-of select="hr:AuthorizedWorkScope/hr:WorkScopeCode"/> aliası kullanılamaz.</sch:assert>
+			<sch:assert test="not(normalize-space(hr:AuthorizedWorkScope/hr:WorkScopeCode) = 'urn:mail:defaultpk@muhasebat.gov.tr' or normalize-space(hr:AuthorizedWorkScope/hr:WorkScopeCode) = 'urn:mail:defaultgb@muhasebat.gov.tr') or $senderId = '6110368859'">Zarfı gönderen kullanıcı (<sch:value-of select="$senderId"/>) <sch:value-of select="hr:AuthorizedWorkScope/hr:WorkScopeCode"/> aliasını kullanamaz.</sch:assert>
 			<sch:assert test="not(count(hr:AuthorizedWorkScope) = 1) or matches(normalize-space(hr:AuthorizedWorkScope/hr:WorkScopeCode),'^urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:([A-Za-z0-9()+,-.:=@;$_!*]|%[0-9A-Fa-f]{2})+$')">Geçersiz hr:WorkScopeCode(etiket) değeri : <sch:value-of select="hr:AuthorizedWorkScope/hr:WorkScopeCode"/>. hr:WorkScopeCode(etiket) zorunlu bir elemandır ve urn formatında olmalıdır.</sch:assert>
 			
 			<sch:assert test="not($senderAlias = 'usergb') or not(count(hr:AccountConfiguration) = 1) or contains(',1,2,3,4,', concat(',',hr:AccountConfiguration/hr:UserOptionCode,',')) ">hr:UserOptionCode zorunlu bir elemandır ve değeri 1,2,3,4 olabilir.</sch:assert>
@@ -778,13 +799,19 @@
 		</sch:rule>
 		
 		<sch:rule abstract="true" id="LicensePlateIDSchemeIDCheck">
-			<sch:assert test="contains($LicensePlateIDSchemeIDType, concat(',',@schemeID,','))">Geçersiz schemeID niteliği : '<sch:value-of select="@schemeID"/>'. Geçerli değerler için kod listesine bakınız.</sch:assert>
-			<sch:assert test="not(@schemeID = 'PLAKA' or @schemeID = 'DORSE' or @schemeID = 'DORSEPLAKA') or (normalize-space(.) != '' and matches(normalize-space(.), '^(0[1-9]|[1-7][0-9]|8[01])[A-Z]+[0-9]+$'))">Geçersiz plaka değeri : '<sch:value-of select="."/>'</sch:assert>
-			<sch:assert test="not(@schemeID = 'YABANCIPLAKA' or @schemeID = 'YABANCIDORSE' or @schemeID = 'YABANCIDORSEPLAKA') or (normalize-space(.) != '' and matches(normalize-space(.), '^[A-Z0-9_-]+$'))">Geçersiz yabancı plaka değeri : '<sch:value-of select="."/>'</sch:assert>
+			<sch:assert test="contains($LicensePlateIDSchemeIDType, concat(',',@schemeID,','))">Geçersiz cbc:LicensePlateID schemeID niteliği : '<sch:value-of select="@schemeID"/>'. Geçerli değerler için kod listesine bakınız.</sch:assert>
+			<sch:assert test="not(@schemeID = 'PLAKA') or (normalize-space(.) != '' and matches(normalize-space(.), '^(0[1-9]|[1-7][0-9]|8[01])[A-Z]+[0-9]+$'))">Geçersiz plaka değeri : '<sch:value-of select="."/>'</sch:assert>
+			<sch:assert test="not(@schemeID = 'YABANCIPLAKA') or (normalize-space(.) != '' and matches(normalize-space(.), '^[A-Z0-9_-]+$'))">Geçersiz yabancı plaka değeri : '<sch:value-of select="."/>'</sch:assert>
+		</sch:rule>
+		
+		<sch:rule abstract="true" id="TransportEquipmentIDSchemeIDCheck">
+			<sch:assert test="contains($TransportEquipmentIDSchemeIDType, concat(',',@schemeID,','))">Geçersiz TransportEquipment ID schemeID niteliği : '<sch:value-of select="@schemeID"/>'. Geçerli değerler için kod listesine bakınız.</sch:assert>
+			<sch:assert test="not(@schemeID = 'DORSE' or @schemeID = 'DORSEPLAKA') or (normalize-space(.) != '' and matches(normalize-space(.), '^(0[1-9]|[1-7][0-9]|8[01])[A-Z]+[0-9]+$'))">Geçersiz dorse plaka değeri : '<sch:value-of select="."/>'</sch:assert>
+			<sch:assert test="not(@schemeID = 'YABANCIDORSE' or @schemeID = 'YABANCIDORSEPLAKA') or (normalize-space(.) != '' and matches(normalize-space(.), '^[A-Z0-9_-]+$'))">Geçersiz yabancı dorse plaka değeri : '<sch:value-of select="."/>'</sch:assert>
 		</sch:rule>
 
 		<sch:rule abstract="true" id="LicensePlateIDCheck">
-			<sch:assert test="count(cac:ShipmentStage/cac:TransportMeans/cac:RoadTransport/cbc:LicensePlateID[contains($LicensePlateIDSchemeIDType, concat(',',@schemeID,',')) and normalize-space(.) != '']) &gt; 0">İrsaliyede plaka bilgisi içeren cac:Shipment/cac:ShipmentStage/cac:TransportMeans/cac:RoadTransport/cbc:LicensePlateID elementi bulunmalıdır.</sch:assert>
+			<sch:assert test="count(cac:ShipmentStage/cac:DriverPerson) = 0 or count(cac:ShipmentStage/cac:TransportMeans/cac:RoadTransport/cbc:LicensePlateID[contains($LicensePlateIDSchemeIDType, concat(',',@schemeID,',')) and normalize-space(.) != '']) &gt; 0">İrsaliyede şoför bilgisi olduğu durumda  plaka bilgisi içeren cac:Shipment/cac:ShipmentStage/cac:TransportMeans/cac:RoadTransport/cbc:LicensePlateID elementi bulunmalıdır.</sch:assert>
 		</sch:rule>
 		
 		<!-- ReceiptAdvice -->	
